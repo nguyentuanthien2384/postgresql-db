@@ -1,0 +1,15 @@
+- **Thiết kế & Kiểu dữ liệu:**
+  - Khóa chính dùng `BIGINT GENERATED ALWAYS AS IDENTITY`, tiền tệ dùng `NUMERIC`, thời gian dùng `TIMESTAMPTZ`.
+  - Ưu tiên `VARCHAR + CHECK` thay vì `ENUM` cho các trạng thái hay thay đổi.
+  - Dùng `JSONB` cho dữ liệu bán cấu trúc, không thay thế cột quan hệ.
+- **Truy vấn & Index:**
+  - Luôn kiểm chứng câu lệnh quan trọng bằng `EXPLAIN (ANALYZE, BUFFERS)`.
+  - Nắm chắc thứ tự Composite Index (Equality trước, Range/Sort sau), dùng Partial Index cho tập dữ liệu nhỏ, GIN cho `JSONB`/FTS, và BRIN cho bảng log khổng lồ.
+  - Ưu tiên Keyset Pagination cho API công khai và danh sách lớn.
+- **Transaction & Concurrency:**
+  - Dùng `BEGIN ... COMMIT` cho nghiệp vụ đa bước, khóa dòng với `SELECT ... FOR UPDATE` (hoặc Atomic Update `SET stock = stock - 1 WHERE stock >= 1`) để chống Race Condition.
+  - Giữ Transaction ngắn nhất có thể, không gọi API bên thứ 3 bên trong Transaction để tránh treo kết nối (`idle in transaction`) và Deadlock.
+- **Vận hành (Operations):**
+  - Mọi thay đổi cấu trúc đi qua **Database Migrations**, luôn dùng `CREATE INDEX CONCURRENTLY` và `SET lock_timeout`.
+  - Cấu hình **Connection Pooling** (`pg.Pool` / ORM Pool và PgBouncer khi scale lớn).
+  - Thiết lập lịch Backup tự động (`pg_dump -Fc`) đẩy lên Cloud Storage và định kỳ test `pg_restore`.

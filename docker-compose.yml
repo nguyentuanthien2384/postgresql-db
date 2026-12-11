@@ -1,0 +1,17 @@
+name: posgresql_course
+services:
+  posgresql:
+    image: postgres:17
+    container_name: pg_course_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: ecommerce_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:
